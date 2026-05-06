@@ -2,13 +2,13 @@
 
 **Local, privacy-preserving multi-agent legal document intelligence.**
 
-Upload any contract, NDA, or service agreement. A team of five AI agents dissects it, flags risk clauses, benchmarks rates against market standards, translates legalese into plain English, and returns a structured risk report — entirely on your machine. Your document never reaches an external API.
+Upload any contract, NDA, or service agreement. A team of five AI agents dissects it, flags risk clauses, benchmarks rates against market standards, translates legalese into plain English, and returns a structured risk report entirely on your machine. Your document never reaches an external API.
 
 ---
 
 ## Why
 
-Lawyers charge $300–500/hr for contract review. Most people sign agreements they don't fully understand. LexVault replaces that expensive, slow step with a local AI pipeline that runs in 2–5 minutes. Because it runs on Ollama, there is no cloud dependency, no data sharing, and no subscription.
+Lawyers charge $300-500/hr for contract review. Most people sign agreements they don't fully understand. LexVault replaces that expensive, slow step with a local AI pipeline that runs in 2-5 minutes. Because it runs on Ollama, there is no cloud dependency, no data sharing, and no subscription.
 
 ---
 
@@ -19,7 +19,7 @@ Lawyers charge $300–500/hr for contract review. Most people sign agreements th
 │                        Angular Frontend                         │
 │   Upload page - WebSocket progress view - Tabbed report view    │
 └───────────────────────────┬─────────────────────────────────────┘
-                            │ HTTP + WebSocket
+                            │ HTTP & WebSocket
 ┌─────────────────────────────────────────────────────────────────┐
 │                        FastAPI Backend                          │
 │   1. POST /upload   2. Background task   3. WS /ws/{job_id}     │
@@ -49,40 +49,40 @@ Lawyers charge $300–500/hr for contract review. Most people sign agreements th
 
 ## Agent Pipeline
 
-Each agent is a focused, single-responsibility unit backed by `qwen2.5:7b` running locally via Ollama. Steps 2 and 3 run in parallel to reduce total wall-clock time.
+Each agent is a focused, single responsibility unit backed by `qwen2.5:7b` running locally via Ollama. Steps 2 and 3 run in parallel to reduce total wall clock time.
 
-### Step 1 — Extractor
+### Step 1 - Extractor
 **Input:** Raw contract text  
 **Output:** `ExtractedClauses` (Pydantic model)
 
 Parses the document and identifies every clause by category: payment, termination, intellectual property, liability, exclusivity, confidentiality, governing law, dispute resolution, auto-renewal, indemnification, non-compete, force majeure, and others. Also extracts the contract type, party names, effective date, and duration.
 
-### Step 2 — Risk Scorer *(parallel with Step 3)*
+### Step 2 - Risk Scorer *(parallel with Step 3)*
 **Input:** `ExtractedClauses`  
 **Output:** `RiskAnalysis` (scored clauses, 1–10 risk scale)
 
 Reviews every clause with the perspective of a senior contracts lawyer acting on behalf of the signer. Flags one-sided termination rights, broad IP assignment, uncapped liability, short auto-renewal windows, unilateral amendment rights, and other common red flags. Produces a risk score (1–10) per clause, a risk level (`low` / `medium` / `high` / `critical`), red flags, and specific negotiation leverage for each.
 
-### Step 3 — Benchmarker *(parallel with Step 2)*
+### Step 3 - Benchmarker *(parallel with Step 2)*
 **Input:** `ExtractedClauses`  
 **Output:** `BenchmarkResultList`  
 **MCP:** `@modelcontextprotocol/server-brave-search` *(optional — requires `BRAVE_API_KEY`)*
 
 Compares key contract terms against industry market standards. Classifies each term as `above_market` (unfavorable), `at_market` (standard), `below_market` (favorable), or `unusual`. Covers payment schedules, termination notice periods, non-compete scope and duration, liability caps, IP assignment, auto-renewal windows, and warranty periods.
 
-When `BRAVE_API_KEY` is set, the agent is given a live Brave Search tool via MCP and actively searches for current benchmarks (e.g. "standard net-30 payment clause freelance 2025"). Without a key it falls back to the model's training knowledge — still useful, but data may be less current.
+When `BRAVE_API_KEY` is set, the agent is given a live Brave Search tool via MCP and actively searches for current benchmarks (e.g. "standard net-30 payment clause freelance 2025"). Without a key it falls back to the model's training knowledge, still useful, but data may be less current.
 
-### Step 4 — Translator
+### Step 4 - Translator
 **Input:** High-risk scored clauses (risk score ≥ 5)  
 **Output:** `TranslatedClauseList`
 
 Rewrites each flagged clause in plain English at an 8th-grade reading level. For each clause, produces: what it actually says, what it means specifically for the person signing, and a realistic example scenario showing it in action.
 
-### Step 5 — Reporter
-**Input:** All outputs from Steps 1–4  
+### Step 5 - Reporter
+**Input:** All outputs from Steps 1-4  
 **Output:** `FinalReport` (written to `reports/{job_id}/report.json`)
 
-Synthesises everything into a structured final report with an executive summary, weighted overall risk score, top 3 risks, all clause analyses, benchmark comparisons, plain-English translations, specific negotiation recommendations, and a sign recommendation: **sign**, **negotiate**, or **walk away**.
+Synthesises everything into a structured final report with an executive summary, weighted overall risk score, top 3 risks, all clause analyses, benchmark comparisons, plain English translations, specific negotiation recommendations, and a sign recommendation: **sign**, **negotiate**, or **walk away**.
 
 ---
 
@@ -153,7 +153,7 @@ LexVault/
 
 - **macOS** (tested) / Linux / Windows with WSL
 - **Python 3.11+**
-- **Node.js 18–22** (avoid odd-numbered versions for production)
+- **Node.js 18–22** (avoid odd numbered versions for production)
 - **Ollama** installed and running — [ollama.com](https://ollama.com)
 - **~6 GB free disk** for the model
 
@@ -291,7 +291,7 @@ The app opens at `http://localhost:4200`.
 
 ## Delete Model After Use
 
-ollama rm qwen2.5:7b removes the model file
-rm -rf ~/.ollama/ removes everything
+- ollama rm qwen2.5:7b removes the model file
+- rm -rf ~/.ollama/ removes everything
 
 ---
