@@ -1,0 +1,100 @@
+<div class="page analysis-page">
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="nav-brand">
+      <span class="nav-icon">
+        <img src="assets/icon.svg" alt="LexVault" class="nav-logo">
+      </span>
+      <span class="nav-wordmark">LexVault</span>
+    </div>
+    <span class="nav-job">Job {{ jobId.slice(0, 8) }}…</span>
+  </nav>
+
+  <main class="analysis-main container">
+
+    <!-- Header -->
+    <div class="analysis-header" @fadeUp>
+      <h1 class="analysis-title">Analysing your contract</h1>
+      <p class="analysis-sub">Five agents are working in sequence. This takes 2-5 minutes depending on contract length.</p>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-track" @fadeUp>
+      <div class="progress-fill" [style.width.%]="overallProgress"></div>
+    </div>
+    <p class="progress-label">{{ overallProgress }}% complete · {{ doneCount }}/{{ steps.length }} agents finished</p>
+
+    @if (hasError) {
+      <div class="error-card" @fadeUp>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <div>
+          <p class="error-title">Analysis failed</p>
+          <p class="error-body">{{ errorMessage }}</p>
+        </div>
+        <button class="btn btn-ghost" (click)="retry()">Try again</button>
+      </div>
+    }
+
+    <!-- Agent steps -->
+    <div class="steps-list" [@listStagger]="steps.length">
+      @for (step of steps; track step.id) {
+        <div class="step-card" [class]="step.status" @fadeUp>
+          <div class="step-left">
+            <!-- Status indicator -->
+            <div class="step-dot" [class]="step.status">
+              @if (step.status === 'done') {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              } @else if (step.status === 'running') {
+                <span class="dot-spinner"></span>
+              } @else if (step.status === 'error') {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              } @else {
+                <span class="dot-idle"></span>
+              }
+            </div>
+
+            <!-- Connector line -->
+            @if (step.id < steps.length - 1) {
+              <div class="step-connector" [class.lit]="step.status === 'done'"></div>
+            }
+          </div>
+
+          <div class="step-body">
+            <div class="step-meta">
+              <span class="step-name">{{ step.label }}</span>
+              <span class="step-status-label" [class]="step.status">
+                {{ step.status === 'pending' ? 'Waiting' : step.status === 'running' ? 'Running' : step.status === 'done' ? 'Done' : 'Error' }}
+              </span>
+            </div>
+
+            @if (step.messages.length > 0) {
+              <div class="step-messages" [@listStagger]="step.messages.length">
+                @for (msg of step.messages; track $index) {
+                  <p class="step-msg" @slideIn>{{ msg }}</p>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Waiting note -->
+    @if (!hasError && overallProgress < 100) {
+      <p class="waiting-note" @fadeUp>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Processing locally with Ollama, your document never leaves this machine.
+      </p>
+    }
+
+  </main>
+</div>

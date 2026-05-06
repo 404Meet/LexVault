@@ -1,0 +1,606 @@
+// ─── Page ─────────────────────────────────────────────────────────────────────
+.report-page {
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+// ─── Nav ──────────────────────────────────────────────────────────────────────
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--border-soft);
+  background: rgba(13, 13, 13, 0.88);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.nav-back {
+  font-size: 13px;
+  padding: 7px 14px;
+  gap: 6px;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.nav-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nav-wordmark {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+// ─── Main ─────────────────────────────────────────────────────────────────────
+.report-main {
+  padding: 48px 24px 80px;
+  max-width: 860px;
+}
+
+// ─── Loading / Error ──────────────────────────────────────────────────────────
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 80px 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.loading-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.error-card {
+  background: var(--risk-high-bg);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: var(--risk-high);
+  font-size: 14px;
+}
+
+// ─── Hero card ────────────────────────────────────────────────────────────────
+.hero-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 40px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-bottom: 32px;
+
+  @media (max-width: 620px) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+.hero-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.contract-type {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.parties {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+
+  svg { color: var(--text-dim); flex-shrink: 0; }
+}
+
+.executive-summary {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+// ─── Gauge ────────────────────────────────────────────────────────────────────
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.gauge-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.gauge-svg {
+  width: 120px;
+  height: 120px;
+  transform: rotate(-90deg);
+}
+
+.gauge-bg {
+  stroke: var(--border);
+}
+
+.gauge-fill {
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1), stroke 600ms ease;
+  animation: count-up 800ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.gauge-score {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  transition: color 600ms ease;
+  animation: count-up 1s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.gauge-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+// ─── Sign badge ───────────────────────────────────────────────────────────────
+.sign-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px solid;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  transition: all var(--transition);
+}
+
+// ─── Top risks ────────────────────────────────────────────────────────────────
+.top-risks {
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 14px;
+}
+
+.risks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.risk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--risk-high);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+}
+
+.risk-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--risk-high);
+  min-width: 18px;
+  padding-top: 1px;
+}
+
+.risk-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+// ─── Tabs ─────────────────────────────────────────────────────────────────────
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 24px;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 16px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: all var(--transition);
+  margin-bottom: -1px;
+
+  &:hover { color: var(--text); }
+
+  &.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+}
+
+.tab-count {
+  background: var(--bg-hover);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.tab.active .tab-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+// ─── Tab content ──────────────────────────────────────────────────────────────
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// ─── Clause cards ─────────────────────────────────────────────────────────────
+.clause-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color var(--transition);
+
+  &.low      { border-left: 3px solid var(--risk-low); }
+  &.medium   { border-left: 3px solid var(--risk-medium); }
+  &.high     { border-left: 3px solid var(--risk-high); }
+  &.critical { border-left: 3px solid var(--risk-critical); box-shadow: 0 0 20px rgba(220, 38, 38, 0.08); }
+
+  &:hover { border-color: var(--border); }
+}
+
+.clause-header {
+  width: 100%;
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font);
+}
+
+.clause-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clause-category {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.clause-section {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.chevron {
+  color: var(--text-dim);
+  flex-shrink: 0;
+  transition: transform var(--transition);
+
+  &.open { transform: rotate(180deg); }
+}
+
+.clause-body {
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.clause-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  line-height: 1.6;
+  margin: 16px 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+
+  &.dim { color: var(--text-dim); }
+}
+
+.clause-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.detail-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.detail-val {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+
+  &.negotiate {
+    color: var(--text);
+    background: rgba(139, 92, 246, 0.06);
+    border: 1px solid rgba(139, 92, 246, 0.15);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+
+  &.highlight {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  &.scenario {
+    color: var(--text-muted);
+    font-style: italic;
+    border-left: 2px solid var(--border);
+    padding-left: 12px;
+  }
+}
+
+.flags-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+
+  li {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.5;
+
+    &::before {
+      content: '→';
+      color: var(--risk-high);
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+  }
+}
+
+// ─── Translation cards ────────────────────────────────────────────────────────
+.translation-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color var(--transition);
+
+  &:hover { border-color: var(--border); }
+}
+
+// ─── Benchmark cards ──────────────────────────────────────────────────────────
+.bench-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color var(--transition);
+
+  &:hover { border-color: var(--border); }
+}
+
+.bench-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bench-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+
+  &.high    { background: var(--risk-high-bg);   color: var(--risk-high); }
+  &.low     { background: var(--risk-low-bg);    color: var(--risk-low); }
+  &.medium  { background: var(--risk-medium-bg); color: var(--risk-medium); }
+  &.neutral { background: var(--bg-hover);       color: var(--text-muted); }
+}
+
+.bench-compare {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.bench-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.bench-col-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.bench-col-val {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.bench-arrow {
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.bench-details {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.bench-source {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+// ─── Recommendation cards ─────────────────────────────────────────────────────
+.rec-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  transition: border-color var(--transition);
+
+  &:hover { border-color: var(--border); }
+}
+
+.rec-num {
+  width: 26px;
+  height: 26px;
+  background: var(--accent-soft);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.rec-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+  padding-top: 2px;
+}
+
+// ─── Footer ───────────────────────────────────────────────────────────────────
+.report-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 12px;
+  color: var(--text-dim);
+}

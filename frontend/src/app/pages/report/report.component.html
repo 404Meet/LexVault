@@ -1,0 +1,276 @@
+<div class="page report-page">
+
+  <!-- Nav -->
+  <nav class="nav">
+    <button class="nav-back btn btn-ghost" (click)="goHome()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+      </svg>
+      New analysis
+    </button>
+    <div class="nav-brand">
+      <span class="nav-icon">
+        <img src="assets/icon.svg" alt="LexVault" class="nav-logo">
+      </span>
+      <span class="nav-wordmark">LexVault</span>
+    </div>
+    <div style="width: 120px"></div>
+  </nav>
+
+  <main class="report-main container">
+
+    @if (isLoading) {
+      <div class="loading-state" @fadeUp>
+        <div class="loading-spinner"></div>
+        <p>Loading report…</p>
+      </div>
+    }
+
+    @if (error) {
+      <div class="error-card" @fadeUp>
+        <p>{{ error }}</p>
+        <button class="btn btn-ghost" (click)="goHome()">Go back</button>
+      </div>
+    }
+
+    @if (report && !isLoading) {
+
+      <!-- ── Hero card ─────────────────────────────────────────────── -->
+      <div class="hero-card" @fadeUp>
+        <div class="hero-left">
+          <div class="contract-type">{{ report.contract_type }}</div>
+          <div class="parties">
+            <span>{{ report.parties['party_a'] }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+            <span>{{ report.parties['party_b'] }}</span>
+          </div>
+          <p class="executive-summary">{{ report.executive_summary }}</p>
+        </div>
+
+        <div class="hero-right">
+          <!-- Risk gauge -->
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 120 120">
+              <circle class="gauge-bg" cx="60" cy="60" r="52" fill="none" stroke-width="8"/>
+              <circle
+                class="gauge-fill"
+                cx="60" cy="60" r="52"
+                fill="none" stroke-width="8"
+                [attr.stroke]="scoreColor"
+                [attr.stroke-dasharray]="circumference"
+                [attr.stroke-dashoffset]="dashOffset"
+              />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-score" [style.color]="scoreColor">{{ report.overall_risk_score | number:'1.1-1' }}</span>
+              <span class="gauge-label">/ 10</span>
+            </div>
+          </div>
+
+          <span class="badge" [class]="report.risk_level">{{ report.risk_level | uppercase }}</span>
+
+          <!-- Sign recommendation -->
+          <div class="sign-badge" [style.borderColor]="signColor" [style.color]="signColor">
+            @if (report.sign_recommendation === 'sign') {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            } @else if (report.sign_recommendation === 'negotiate') {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+            } @else {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+            }
+            {{ signLabel }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Top 3 risks ────────────────────────────────────────────── -->
+      <div class="top-risks" @fadeUp>
+        <h2 class="section-title">Top 3 risks</h2>
+        <div class="risks-list" [@cardStagger]="report.top_3_risks.length">
+          @for (risk of report.top_3_risks; track $index) {
+            <div class="risk-item" @fadeUp>
+              <span class="risk-num">{{ $index + 1 }}</span>
+              <p class="risk-text">{{ risk }}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ── Tabs ───────────────────────────────────────────────────── -->
+      <div class="tabs" @fadeUp>
+        <button class="tab" [class.active]="activeTab === 'risks'" (click)="setTab('risks')">
+          Clause Analysis
+          <span class="tab-count">{{ report.scored_clauses.length }}</span>
+        </button>
+        <button class="tab" [class.active]="activeTab === 'benchmarks'" (click)="setTab('benchmarks')">
+          Benchmarks
+          <span class="tab-count">{{ report.benchmark_results.length }}</span>
+        </button>
+        <button class="tab" [class.active]="activeTab === 'translations'" (click)="setTab('translations')">
+          Plain English
+          <span class="tab-count">{{ report.translated_clauses.length }}</span>
+        </button>
+        <button class="tab" [class.active]="activeTab === 'recommendations'" (click)="setTab('recommendations')">
+          Recommendations
+          <span class="tab-count">{{ report.recommendations.length }}</span>
+        </button>
+      </div>
+
+      <!-- ── Clause analysis tab ────────────────────────────────────── -->
+      @if (activeTab === 'risks') {
+        <div class="tab-content" [@cardStagger]="sortedClauses.length">
+          @for (clause of sortedClauses; track clause; let i = $index) {
+            <div class="clause-card" [class]="clauseRiskClass(clause)" @fadeUp>
+              <button class="clause-header" (click)="toggleClause(i)">
+                <div class="clause-header-left">
+                  <span class="badge" [class]="clause.risk_level">
+                    {{ clause.risk_level | uppercase }} · {{ clause.risk_score }}/10
+                  </span>
+                  <span class="clause-category">{{ CATEGORY_LABELS[clause.clause.category] }}</span>
+                  @if (clause.clause.section_heading) {
+                    <span class="clause-section">{{ clause.clause.section_heading }}</span>
+                  }
+                </div>
+                <svg class="chevron" [class.open]="expandedClauses.has(i)" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+
+              @if (expandedClauses.has(i)) {
+                <div class="clause-body" @expand>
+                  <blockquote class="clause-text">{{ clause.clause.text }}</blockquote>
+
+                  <div class="clause-detail">
+                    <p class="detail-label">Risk reason</p>
+                    <p class="detail-val">{{ clause.risk_reason }}</p>
+                  </div>
+
+                  @if (clause.red_flags.length > 0) {
+                    <div class="clause-detail">
+                      <p class="detail-label">Red flags</p>
+                      <ul class="flags-list">
+                        @for (flag of clause.red_flags; track $index) {
+                          <li>{{ flag }}</li>
+                        }
+                      </ul>
+                    </div>
+                  }
+
+                  <div class="clause-detail">
+                    <p class="detail-label">Negotiation leverage</p>
+                    <p class="detail-val negotiate">{{ clause.negotiation_leverage }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── Benchmarks tab ─────────────────────────────────────────── -->
+      @if (activeTab === 'benchmarks') {
+        <div class="tab-content" [@cardStagger]="report.benchmark_results.length">
+          @for (bench of report.benchmark_results; track $index) {
+            <div class="bench-card" @fadeUp>
+              <div class="bench-header">
+                <span class="clause-category">{{ CATEGORY_LABELS[bench.clause_category] }}</span>
+                <span class="bench-badge" [class]="benchmarkClass(bench)">
+                  {{ BENCHMARK_LABELS[bench.assessment] }}
+                </span>
+              </div>
+              <div class="bench-compare">
+                <div class="bench-col">
+                  <p class="bench-col-label">Contract says</p>
+                  <p class="bench-col-val">{{ bench.contract_value }}</p>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="bench-arrow">
+                  <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                </svg>
+                <div class="bench-col">
+                  <p class="bench-col-label">Market standard</p>
+                  <p class="bench-col-val">{{ bench.market_standard }}</p>
+                </div>
+              </div>
+              <p class="bench-details">{{ bench.details }}</p>
+              @if (bench.source) {
+                <p class="bench-source">Source: {{ bench.source }}</p>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── Plain English tab ──────────────────────────────────────── -->
+      @if (activeTab === 'translations') {
+        <div class="tab-content" [@cardStagger]="report.translated_clauses.length">
+          @for (t of report.translated_clauses; track t; let i = $index) {
+            <div class="translation-card" @fadeUp>
+              <button class="clause-header" (click)="toggleTranslation(i)">
+                <span class="clause-category">{{ CATEGORY_LABELS[t.original_category] }}</span>
+                <svg class="chevron" [class.open]="expandedTranslations.has(i)" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+
+              @if (expandedTranslations.has(i)) {
+                <div class="clause-body" @expand>
+                  <blockquote class="clause-text dim">{{ t.original_text | slice:0:200 }}{{ t.original_text.length > 200 ? '…' : '' }}</blockquote>
+
+                  <div class="clause-detail">
+                    <p class="detail-label">Plain English</p>
+                    <p class="detail-val">{{ t.plain_english }}</p>
+                  </div>
+
+                  <div class="clause-detail">
+                    <p class="detail-label">What this means for you</p>
+                    <p class="detail-val highlight">{{ t.what_it_means_for_you }}</p>
+                  </div>
+
+                  @if (t.example_scenario) {
+                    <div class="clause-detail">
+                      <p class="detail-label">Example scenario</p>
+                      <p class="detail-val scenario">{{ t.example_scenario }}</p>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── Recommendations tab ────────────────────────────────────── -->
+      @if (activeTab === 'recommendations') {
+        <div class="tab-content" [@cardStagger]="report.recommendations.length">
+          @for (rec of report.recommendations; track $index) {
+            <div class="rec-card" @fadeUp>
+              <span class="rec-num">{{ $index + 1 }}</span>
+              <p class="rec-text">{{ rec }}</p>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── Footer ─────────────────────────────────────────────────── -->
+      <div class="report-footer" @fadeUp>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Generated by LexVault · Powered by Ollama (qwen2.5:7b) · Document never left your machine
+      </div>
+
+    }
+  </main>
+</div>
